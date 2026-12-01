@@ -143,12 +143,12 @@ type DrawdyElementSchema =
       });
 ```
 
-- A `frame` whose `meta` has `hieFrameLabel: true` has no name chip above its top-left corner: Drawdy neither draws it nor treats it as a target for selecting or renaming the frame. Use it when your driver draws its own label for the frame.
+- A `frame` whose `meta` has `hideFrameLabel: true` has no name chip above its top-left corner: Drawdy neither draws it nor treats it as a target for selecting or renaming the frame. Use it when your driver draws its own label for the frame.
 - `frame.name` is the label shown above the frame. Leave it out, or pass an empty string, and the frame is numbered after the frames already on the board (`Frame 1`, `Frame 2`, …).
 - `shape.roughness`: `0` is crisp, higher is sketchier. `text` is a label rendered inside the shape.
 - A `shape` with `componentType: "sticky-note"` is a taped paper note, the same element the sticky note tool creates. It defaults to 200 × 193 at `(x, y)`, 16 px text aligned top-left. `fillColor` picks the paper: a palette name (`"blue"`, `"lime"`, `"orange"`, `"teal"`, `"purple"`, `"pink"`, `"neutral"`) or any `#rrggbb` hex, which gets a paper derived from it; anything else falls back to blue. The tape colour and text colour come from the paper, so `strokeColor` and `textColor` are ignored.
 - `line.bend` curves the line through one control point (quadratic) or several (through every bend, in order). `arrow.bend` curves the shaft through a single control point.
-- Each end of a line or arrow is set **either** by an explicit coordinate (`from` / `to`) **or** by a `LineBinding` (`startBinding` / `endBinding`) — the two are mutually exclusive per end, so you can pin one end and bind the other. A `LineBinding` attaches that end to `elementId` at the normalized anchor (`anchorX`, `anchorY`, each `0`–`1` across the target's bounding box); the end then follows that element as it moves. Bindings resolve against elements already on the canvas and elements created earlier in the same `add-drawdy-elements` batch.
+- Each end of a line or arrow is set **either** by an explicit coordinate (`from` / `to`) **or** by a `LineBinding` (`startBinding` / `endBinding`) — the two are mutually exclusive per end, so you can pin one end and bind the other. A `LineBinding` attaches that end to the element `drawdyElementId` at the normalized anchor (`anchorX`, `anchorY`, each `0`–`1` across the target's bounding box); the end then follows that element as it moves. Bindings resolve against elements already on the canvas and elements created earlier in the same `add-drawdy-elements` batch.
 - `elbowRouting` routes the line or arrow orthogonally between its two ends instead of straight; `bend` is ignored when it is set.
 - `image.isEditable: false` locks the image's content: the image toolbar (replace, crop, download) is hidden and crop mode can't be entered by double-click, Enter or ⌘/Ctrl-dragging a handle. The image can still be moved, resized and deleted. It defaults to `true` and can only be set when the image is added.
 - `text.width`/`height` are optional and can be measured later.
@@ -368,7 +368,7 @@ A frame's children are not resized with it. Values must be finite and greater th
 
 ## LocalAnimation
 
-A declarative, purely local animation. Setting it makes the element animate; the animation is **not** committed to the scene — the animation is synced to collaborators as it's simply a property on an element, only its presence on the element does. Clear it with `null`.
+A declarative animation drawn on top of an element. `localAnimation` is stored on the element like any other property, so it is saved with the board and synced to collaborators, and every client plays it. The animated frames are not stored: each client draws them without changing the element's position, size, rotation, opacity or colors, so undo history and scene events see only the `localAnimation` value being set or cleared. Each client starts the clock when it receives the animation, so collaborators see the same animation but not in step with each other. Clear it with `null`.
 
 ```ts
 type AnimatedProp<T> = T[];
@@ -405,7 +405,7 @@ type LocalAnimation = {
 };
 ```
 
-- `time.durationMs` is the length of one cycle. `time.curve` eases the time progress before it samples the tracks. `time.repeat` is `"none"` (play once, then hold the final frame) or `"ping-pong"` (bounce 0 → 1 → 0 forever).
+- `time.durationMs` is the length of one cycle. `time.curve` eases the time progress before it samples the tracks. `time.repeat` is `"none"` (play once, then hold the final frame), `"ping-pong"` (bounce 0 → 1 → 0 forever) or `"loop"` (play 0 → 1, then start again from 0, forever).
 - Each `transform` field is a **keyframe track** — an array of values sampled across the (eased) progress. `x`/`y` translate in canvas units; `width`/`height` are scale multipliers about the element's center; `rotation` is radians about its center; `opacity` multiplies its alpha. Omitted fields hold their rest value.
 - `strokeColor`/`textColor`/`fillColor` are **color tracks**. Unlike the numeric tracks they are not offsets from the rest value: the sampled color _replaces_ the element's own color for as long as the animation is attached, and the element's stored style is untouched. `components` is a keyframe list of `[r, g, b]` (each 0–255) for `"rgb"`, or `[l, c, h]` (lightness 0–1, chroma, hue in degrees) for `"oklch"`. Channels interpolate independently using `animation.curve`; an oklch hue always takes the shorter way around the wheel, so `350 → 10` passes through `0` rather than sweeping through `180`. A single keyframe holds a constant color.
 - `animation.curve` is how keyframes interpolate: `"linear"` between values, or `"catmull"` for a smooth spline through them.

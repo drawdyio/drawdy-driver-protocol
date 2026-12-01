@@ -4,7 +4,7 @@ sidebarTitle: "Introduction"
 description: "Build extensions for the Drawdy whiteboard. A driver is a small JavaScript bundle that places elements, adds menus and panels, and reacts to the user."
 ---
 
-The **Drawdy Driver Protocol (DDP)** is the contract between a Drawdy extension — a *driver* — and the Drawdy application that hosts it. A driver is a small JavaScript bundle that runs in its own worker, started from a hidden iframe with an opaque origin, and drives the canvas: it places elements, moves the camera, adds menus and panels, opens webviews, and reacts to what the user does.
+The **Drawdy Driver Protocol (DDP)** is the contract between a Drawdy extension — a _driver_ — and the Drawdy application that hosts it. A driver is a small JavaScript bundle that runs in its own worker, started from a hidden iframe that Drawdy creates for that driver alone and that has an opaque origin, and drives the canvas: it places elements, moves the camera, adds menus and panels, opens webviews, and reacts to what the user does.
 
 This site documents that contract:
 
@@ -28,7 +28,7 @@ Both channels flow through the same envelope. A subscription is just a command w
 
 ## Three guarantees
 
-1. **Every request has a response.** Unlike LSP notifications, every command you issue resolves — with a value or an error — so the driver always knows whether Drawdy processed it. See [*LSP could have been better*](https://matklad.github.io/2023/10/12/lsp-could-have-been-better.html) for the reasoning.
+1. **Every request has a response.** Unlike LSP notifications, every command you issue resolves — with a value or an error — so the driver always knows whether Drawdy processed it. See [_LSP could have been better_](https://matklad.github.io/2023/10/12/lsp-could-have-been-better.html) for the reasoning.
 2. **Requests are processed in order.** Commands sent to Drawdy are handled in the order they are received.
 3. **Commands are explicit.** Each command does exactly one thing — no overloaded calls or hidden side effects, so what you issue is what happens.
 

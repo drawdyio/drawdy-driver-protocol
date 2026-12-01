@@ -1,10 +1,10 @@
 ---
 title: "Extension examples"
 sidebarTitle: "Examples"
-description: "Six runnable drivers in the protocol repo, from a hello world to a full presentation tool, and the protocol surface each one uses."
+description: "Six runnable drivers, from a hello world to a full presentation tool, and the protocol surface each one uses."
 ---
 
-The protocol repo ships six drivers under [`examples/`](https://github.com/drawdyio/drawdy-driver-protocol/tree/main/examples). Each is a Vite project with the same scripts: `dev` starts the dev server that Drawdy's development mode hot-reloads from, `build` packs `dist/<driver-id>.drawdyx` (dots in the id become dashes, so `drawdy.hello` builds `dist/drawdy-hello.drawdyx`), and `typecheck` runs `tsc`.
+This page covers six drivers. Five ship in the protocol repo under [`examples/`](https://github.com/drawdyio/drawdy-driver-protocol/tree/main/examples); [Background Remover](#background-remover) lives in [its own repository](https://github.com/drawdyio/drawdy-background-remover). Each driver under `examples/` is a Vite project with the same scripts: `dev` starts the dev server that Drawdy's development mode hot-reloads from, `build` packs `dist/<driver-id>.drawdyx` (dots in the id become dashes, so `drawdy.hello` builds `dist/drawdy-hello.drawdyx`), and `typecheck` runs `tsc`.
 
 From the repo root:
 

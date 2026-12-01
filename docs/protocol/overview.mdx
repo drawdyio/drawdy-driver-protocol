@@ -36,7 +36,7 @@ A driver doing real work never blocks a frame, so the canvas stays smooth no mat
 
 ### What the opaque origin means for your code
 
-- **No browser storage.** IndexedDB and the Cache API are not available in an opaque origin. Keep data that must outlive a load in [`kv-storage`](/protocol/commands#storage) or `secure-key-store`. Large downloads, such as ML models, have to be fetched again on each load.
+- **No browser storage.** IndexedDB and the Cache API are not available in an opaque origin. Keep data that must outlive a load in [`kv-storage` or `secure-key-store`](/protocol/commands#storage). Large downloads, such as ML models, have to be fetched again on each load.
 - **Cross-origin `fetch` only.** Every request leaves with `Origin: null`, so it succeeds only against servers that answer with `Access-Control-Allow-Origin: *`. Requests carry no Drawdy cookies or session, so a driver cannot call Drawdy's API as the user.
 - **No access to Drawdy's `blob:` URLs.** They belong to Drawdy's origin. Read image pixels with [`command:scene:get-image-source`](/protocol/commands#scene-images) instead.
 - **Classic worker.** The worker is not a module worker, so `importScripts(url)` works for loading a runtime such as a WebAssembly library from a CDN that allows CORS.
@@ -53,10 +53,10 @@ A [webview](/protocol/webview-api) is a separate sandboxed `iframe` with an opaq
 
 A webview's scripts do not get their own thread:
 
-| Browser          | Where webview scripts run                                                      |
-| ---------------- | ------------------------------------------------------------------------------ |
-| Chrome           | A process separate from Drawdy, shared by all sandboxed iframes on the page     |
-| Firefox, Safari  | Drawdy's main thread                                                            |
+| Browser         | Where webview scripts run                                                   |
+| --------------- | --------------------------------------------------------------------------- |
+| Chrome          | A process separate from Drawdy, shared by all sandboxed iframes on the page |
+| Firefox, Safari | Drawdy's main thread                                                        |
 
 So in Firefox and Safari, a webview busy for a second freezes the canvas for a second. Keep heavy work out of the webview's main thread: do it in the driver, or in a worker the webview starts. For rendering, move the canvas to that worker with `canvas.transferControlToOffscreen()` and forward input events to it.
 

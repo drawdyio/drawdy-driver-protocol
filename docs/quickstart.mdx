@@ -217,15 +217,15 @@ The repository must be **public on GitHub**.
 
 - **`manifest.json` at the repository root.** It must be valid JSON with these fields:
 
-    | Field           | Rule                                                                                 |
-    | --------------- | ------------------------------------------------------------------------------------ |
-    | `driverId`      | Dot-namespaced lowercase, e.g. `yourname.my-extension`. At most 100 characters.      |
-    | `driverName`    | 1 to 100 characters.                                                                 |
-    | `driverVersion` | Semver `major.minor.patch`, e.g. `1.0.0`.                                            |
-    | `description`   | 1 to 500 characters. Shown on the listing.                                           |
-    | `main`          | A plain `.js` filename, e.g. `main.js`. The built bundle is written under this name. |
-    | `permissions`   | The permissions the driver uses, from `dom`, `scene`, `storage`, `collaboration`.    |
-    | `icon`          | Optional. A relative path to a `.png`, `.webp` or `.svg` file in the repository.     |
+    | Field           | Rule                                                                                                            |
+    | --------------- | --------------------------------------------------------------------------------------------------------------- |
+    | `driverId`      | Dot-namespaced lowercase, e.g. `yourname.my-extension`. At most 100 characters.                                 |
+    | `driverName`    | 1 to 100 characters.                                                                                            |
+    | `driverVersion` | Semver `major.minor.patch`, e.g. `1.0.0`.                                                                       |
+    | `description`   | 1 to 500 characters. Shown on the listing.                                                                      |
+    | `main`          | A plain `.js` filename, e.g. `main.js`. The built bundle is written under this name.                            |
+    | `permissions`   | The permissions the driver uses, from `dom`, `scene`, `storage`, `secure-key-store`, `collaboration`, `webcam`. |
+    | `icon`          | Optional. A relative path to a `.png`, `.webp` or `.svg` file in the repository.                                |
 
     Drawdy won't install an extension whose manifest has no `description` or `permissions`. Use an empty array if the driver needs no permission. See [Permissions](/protocol/permissions).
 
@@ -445,4 +445,4 @@ Bump `driverVersion` in `manifest.json` above the published version, add an entr
 
 ## Learn from the examples
 
-The protocol repo ships three runnable drivers, `drawdy-hello`, `drawdy-math-symbols`, and `drawdy-physics-engine`, each built with this same template. See [Examples](/examples) for what each one shows, or browse [`examples/`](https://github.com/drawdyio/drawdy-driver-protocol/tree/main/examples) on GitHub.
+The protocol repo ships five runnable drivers under [`examples/`](https://github.com/drawdyio/drawdy-driver-protocol/tree/main/examples): `drawdy-hello`, `drawdy-bomb`, `drawdy-math-symbols`, `drawdy-physics-engine` and `drawdy-presentation`. [Examples](/examples) covers those five plus Background Remover, which lives in its own repository, and lists what each one shows.
