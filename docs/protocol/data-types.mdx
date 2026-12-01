@@ -134,13 +134,22 @@ type DrawdyElementSchema =
           fontFamily?: "handwriting" | "sans" | "serif" | "mono";
       })
     | (Omit<DrawdyElementCommon, "layer"> & {
+          /** @deprecated Use `type: "iframe"` to put a page on the board. */
           type: "component";
           x: number;
           y: number;
           width: number;
           height: number;
           schema: DomElementSchema;
-      });
+      })
+    | (Omit<DrawdyElementCommon, "layer"> & {
+          type: "iframe";
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+          label?: string;
+      } & ({ html: string; url?: never } | { url: string; html?: never }));
 ```
 
 - A `frame` whose `meta` has `hideFrameLabel: true` has no name chip above its top-left corner: Drawdy neither draws it nor treats it as a target for selecting or renaming the frame. Use it when your driver draws its own label for the frame.
@@ -152,7 +161,12 @@ type DrawdyElementSchema =
 - `elbowRouting` routes the line or arrow orthogonally between its two ends instead of straight; `bend` is ignored when it is set.
 - `image.isEditable: false` locks the image's content: the image toolbar (replace, crop, download) is hidden and crop mode can't be entered by double-click, Enter or ⌘/Ctrl-dragging a handle. The image can still be moved, resized and deleted. It defaults to `true` and can only be set when the image is added.
 - `text.width`/`height` are optional and can be measured later.
-- `component` embeds a live [`DomElementSchema`](#domelementschema) UI tree at `(x, y)` on the canvas — the same declarative schema used for floating elements, but committed as a scene element that pans and zooms with the board.
+- `iframe` puts a live web page on the board at `(x, y)`, sized `width` × `height`. Give it exactly one of `html`, an HTML string rendered in place, or `url`, a page to load; both or neither fails the command with `bad-argument`. `label` names the iframe. It is the same element the Drawdy MCP creates for HTML pages, so it behaves the same way on the board:
+    - The page ignores the pointer until someone clicks it. Hovering shows a hint, a click hands the pointer and keyboard to the page, and a click outside the page hands them back to the board. Until then the element can be selected, moved and resized like any other.
+    - The iframe is sandboxed with `allow-scripts`, `allow-forms` and `allow-pointer-lock`. Pages run in an opaque origin, so they cannot reach Drawdy's DOM or storage, and pages that rely on cookies or `localStorage` may not work. A `url` site must allow framing (no `X-Frame-Options: DENY` or restrictive `frame-ancestors`).
+    - After the page is clicked it can call `requestPointerLock()` from a click inside it, for mouse look in games and 3D views; Escape always releases it.
+    - The page and its label can be read back and changed later through [element properties](#element-properties).
+- `component` is deprecated: use `iframe` to put a page on the board. It still works. It embeds a live [`DomElementSchema`](#domelementschema) UI tree at `(x, y)` on the canvas — the same declarative schema used for floating elements, but committed as a scene element that pans and zooms with the board.
 - A `component` schema's root `width` or `height` given in `%` is resolved against the element's `width`/`height` when the element is created, so `[100, "%"]` on a 640 × 480 component becomes `[640, "px"]` × `[480, "px"]`. Only the root is resolved, and the resolved size does not follow later resizes.
 
 ## DomElementSchema
@@ -215,6 +229,7 @@ type DomElementSchema =
 ```
 
 - `image.child` is the image URL; SVG works.
+- To put a page on the board, use the [`iframe` element](#drawdyelementschema), not an `iframe` node inside a `component`, which is deprecated. The node is for floating elements.
 - `iframe.child` is either `{ src }`, a URL to load, or `{ srcDoc }`, an HTML string rendered in place. The iframe is sandboxed with `allow-scripts` and `allow-pointer-lock`: pages run in an opaque origin, so they cannot reach Drawdy's DOM or storage, and pages that rely on cookies or `localStorage` may not work. A `src` site must allow framing (no `X-Frame-Options: DENY` or restrictive `frame-ancestors`).
 - On the board, Drawdy draws a 28 px drag bar at the top of every iframe, showing `label`, because the board can't drag an element through an iframe that takes the pointer; the page gets the iframe's height minus the bar, so add 28 px to the element's height. Floating elements get no bar. The page can call `requestPointerLock()` from a click inside it for mouse look in games and 3D views; Escape always releases it. `label` also names the iframe for screen readers.
 
@@ -269,6 +284,7 @@ type SceneElementType =
     | "component"
     | "freedraw"
     | "frame"
+    | "iframe"
     | "image"
     | "path"
     | "text";
@@ -290,6 +306,9 @@ type SubscribeableProperties = ElementStyle & {
     endBinding: LineBinding;
     crop: ImageCrop;
     textLines: TextLine[];
+    html: string;
+    url: string;
+    label: string;
 } & (
         | {
               type: Exclude<SceneElementType, "path">;
@@ -317,13 +336,13 @@ type DrawdyElement = { id: string };
 type SubscribedDrawdyElement = DrawdyElement & Partial<SubscribeableProperties>;
 ```
 
-`type` describes the element as it is stored in the scene, which is not the same as the [`DrawdyElementSchema`](#drawdyelementschema) `type` you create it with: a `shape`, `line` or `arrow` reads back as `type: "path"`.
+`type` describes the element as it is stored in the scene, which is not the same as the [`DrawdyElementSchema`](#drawdyelementschema) `type` you create it with: a `shape`, `line` or `arrow` reads back as `type: "path"`. An `iframe`, including one the Drawdy MCP added, reads back as `type: "iframe"`; other components read back as `type: "component"`.
 
 `componentType` is only reported for the shapes you can create through the protocol: a `path` whose shape is `"rect"`, `"circle"`, `"diamond"` or `"sticky-note"`. For every other element it is absent, even when you request it. That includes lines, arrows, other shapes drawn in Drawdy (such as triangles or stars), and components. A `path` without `componentType` is a line, an arrow, or one of those other shapes, and the protocol does not currently say which.
 
 Because the type is a union on `type`, checking `type === "path"` narrows `componentType` to `ShapeComponentType`. Every property is still optional in a `SubscribedDrawdyElement`, so request both `type` and `componentType` if you need to branch on the shape.
 
-When you query or subscribe you pass a list of `SubscribeableKey`; each returned `SubscribedDrawdyElement` carries `id` plus exactly the properties you asked for. Style fields are only present when the element has them set, `groupId` only when the element belongs to a group, and `frameId` only when it belongs to a frame. `frameName` is present only on frames; a frame with no stored name reads back as `Frame`. `startBinding`/`endBinding` are present only on lines and arrows whose end is bound to another element — request them to discover which elements a connector links. `crop` is present only on cropped images, as the same fractions of the uncropped image that [`crop`](#element-properties) takes in an update; an image without it shows the whole file. `textLines` is present only on text elements and lists the lines as Drawdy paints them, after wrapping to the text's width: `text` is the line's characters, `start` and `end` are its offsets into the element's `text` (so `text.slice(start, end)` is the line, and a wrap drops the space it breaks at), and `y` and `height` are the line's top and height in canvas coordinates. Lines wrap from the plain `text`, so text with mixed bold or italic runs can wrap slightly differently from what is painted. The package is type-only, so to request every style field build the key list yourself — a `Record<keyof ElementStyle, 0>` literal checked with `satisfies` gives you a compile-time-complete list to `Object.keys`.
+When you query or subscribe you pass a list of `SubscribeableKey`; each returned `SubscribedDrawdyElement` carries `id` plus exactly the properties you asked for. Style fields are only present when the element has them set, `groupId` only when the element belongs to a group, and `frameId` only when it belongs to a frame. `frameName` is present only on frames; a frame with no stored name reads back as `Frame`. `html`, `url` and `label` are present only on iframes: `html` or `url`, whichever the page was set with, and `label` when the iframe has a name. `startBinding`/`endBinding` are present only on lines and arrows whose end is bound to another element — request them to discover which elements a connector links. `crop` is present only on cropped images, as the same fractions of the uncropped image that [`crop`](#element-properties) takes in an update; an image without it shows the whole file. `textLines` is present only on text elements and lists the lines as Drawdy paints them, after wrapping to the text's width: `text` is the line's characters, `start` and `end` are its offsets into the element's `text` (so `text.slice(start, end)` is the line, and a wrap drops the space it breaks at), and `y` and `height` are the line's top and height in canvas coordinates. Lines wrap from the plain `text`, so text with mixed bold or italic runs can wrap slightly differently from what is painted. The package is type-only, so to request every style field build the key list yourself — a `Record<keyof ElementStyle, 0>` literal checked with `satisfies` gives you a compile-time-complete list to `Object.keys`.
 
 Updates are a partial patch:
 
@@ -339,6 +358,9 @@ type UpdateableProperties = ElementStyle &
         text: string;
         crop: ImageCrop | null;
         cropShape: ImageCropShape;
+        html: string;
+        url: string;
+        label: string;
         width: number;
         height: number;
         transform: Partial<{ x: number; y: number }>;
@@ -354,12 +376,14 @@ type ImageCropShape = "rectangle" | "circle";
 
 `meta` merges into existing meta. Style fields are set as given, so a driver can restyle existing elements (recolor, change stroke width, switch `fillStyle`) with `command:scene:update-drawdy-elements`. `localAnimation` attaches (or, when `null`, clears) a declarative animation on the element. `groupId` joins the element to a group — any string unique within the board, or an existing group's id to join it — and `null` ungroups it. `frameId` moves the element into the frame with that id, and `null` takes it out of its frame. `frameName` renames a frame; an empty string names it `Frame`, the same as clearing the name in the editor. Setting it on anything other than a frame fails the command with `bad-argument`. `transform` moves the element so the top-left of its bounding rect lands on `x`/`y`, the same values you read back as `x` and `y`; give only one to move along that axis. Only the element itself moves: a frame's children stay where they are, so move them in the same update. Values must be finite, or the command fails with `bad-argument`.
 
+`html` and `url` replace an iframe's page, and the iframe reloads. Setting one clears the other, and sending both fails the command with `bad-argument`. `label` renames the iframe. On other elements the three are ignored.
+
 `text` replaces the element's text: the content of a text element, or the label of a shape, line or arrow. Formatting such as bold, italic or links is cleared, since it belongs to the old text. A text element's box reflows to the new text; send `height` in the same update to shrink a text box that was taller than its text. Setting it on an element that cannot hold text, such as an image or a frame, fails the command with `bad-argument`.
 
 `width` and `height` resize the element so its bounding rect reads back with that size. The top-left stays where it is, or moves to `transform`'s `x`/`y` when you send both in the same update. Give only one to resize along that axis. How the element changes depends on its type:
 
 - **Shapes, lines, arrows, freedraw and frames** are stretched to fit. A freedraw's stroke width is not scaled; it is included in the size you read back.
-- **Images and components** change their scale, so their content is stretched, not reflowed.
+- **Images, iframes and components** change their scale, so their content is stretched, not reflowed.
 - **Text** sets its wrap width, so the text reflows and its height changes with the number of lines. `height` sets the height of the text box; a value smaller than the text needs has no effect.
 
 A frame's children are not resized with it. Values must be finite and greater than `0`. An axis with no size, such as the height of a horizontal line, cannot be resized. Both cases fail the command with `bad-argument`. To rotate an element, use `localAnimation`, which transforms about the element's own center.

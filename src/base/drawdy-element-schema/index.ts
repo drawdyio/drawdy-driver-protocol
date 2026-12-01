@@ -94,13 +94,22 @@ export type DrawdyElementSchema =
           fontFamily?: TextFontFamily;
       })
     | (Omit<DrawdyElementCommon, "layer"> & {
+          /** @deprecated Use `type: "iframe"` to put a page on the board. */
           type: "component";
           x: number;
           y: number;
           width: number;
           height: number;
           schema: DomElementSchema;
-      });
+      })
+    | (Omit<DrawdyElementCommon, "layer"> & {
+          type: "iframe";
+          x: number;
+          y: number;
+          width: number;
+          height: number;
+          label?: string;
+      } & ({ html: string; url?: never } | { url: string; html?: never }));
 
 export type DrawdyPreviewElementSchema = Exclude<
     DrawdyElementSchema,

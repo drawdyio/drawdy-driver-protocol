@@ -10,6 +10,7 @@ export type SceneElementType =
     | "component"
     | "freedraw"
     | "frame"
+    | "iframe"
     | "image"
     | "path"
     | "text";
@@ -33,6 +34,9 @@ export type SubscribeableProperties = ElementStyle & {
     endBinding: LineBinding;
     crop: ImageCrop;
     textLines: TextLine[];
+    html: string;
+    url: string;
+    label: string;
 } & (
         | {
               type: Exclude<SceneElementType, "path">;
@@ -105,6 +109,9 @@ export type UpdateableProperties = ElementStyle &
         text: string;
         crop: ImageCrop | null;
         cropShape: ImageCropShape;
+        html: string;
+        url: string;
+        label: string;
         width: number;
         height: number;
         transform: Partial<{
