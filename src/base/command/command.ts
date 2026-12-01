@@ -503,6 +503,11 @@ export type DriverCommand =
           { updated: boolean }
       >
     | ProtocolCommand<
+          "command:scene:begin-text-edit",
+          { drawdyElementId: string },
+          { started: boolean }
+      >
+    | ProtocolCommand<
           "command:subscription:remove",
           {
               subscriptionId: string;

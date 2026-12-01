@@ -131,6 +131,7 @@ type DrawdyElementSchema =
           fontSize: number;
           color: string;
           textAlign?: TextAlign;
+          fontFamily?: "handwriting" | "sans" | "serif" | "mono";
       })
     | (Omit<DrawdyElementCommon, "layer"> & {
           type: "component";

@@ -3,6 +3,7 @@ import { CollaborationUserPresence } from "./collaboration";
 import {
     SubscribeableKey,
     SubscribedDrawdyElement,
+    TextFontFamily,
 } from "./drawdy-element-schema/common";
 import { ModuleStyling } from "./styling";
 import { ActiveToolName } from "./tool-state";
@@ -21,6 +22,12 @@ type CameraMovedEventBody = {
 };
 
 export type LaserStroke = [number, number][];
+
+export type TextEditCaret = {
+    line: number;
+    column: number;
+    lineEnd: { x: number; y: number; height: number };
+};
 
 type MappedCoordinate = {
     domSpace: { x: number; y: number };
@@ -276,6 +283,9 @@ export type DriverSubscriptionEvent =
                 font: number;
                 lineHeight: number;
                 text: string;
+                caret: TextEditCaret | null;
+                fontFamily: TextFontFamily;
+                color: string;
             }
           | {
                 type: "commit" | "cancel";
@@ -283,6 +293,9 @@ export type DriverSubscriptionEvent =
                 font?: never;
                 lineHeight?: never;
                 text?: never;
+                caret?: never;
+                fontFamily?: never;
+                color?: never;
             }
       >
     | ProtocolSubscriptionEvent<

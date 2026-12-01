@@ -230,9 +230,19 @@ req: {
 res: {
     updated: boolean;
 }
+
+("command:scene:begin-text-edit");
+req: {
+    drawdyElementId: string;
+}
+res: {
+    started: boolean;
+}
 ```
 
-`update-text-edit` replaces the text of the active text edit in place, keeping the editor open so the user can keep typing. `updated` is `false` when no text edit is in progress.
+`update-text-edit` sets the text of the active text edit, keeping the editor open so the user can keep typing. Drawdy compares the new text with the current one and replaces only the part that differs, so formatting (bold, color, size) on the rest of the text is kept. Inserted text takes the formatting of the character before it, and the caret moves to the end of the inserted text. Lines are separated by `\n`, as in the `text` of [`subscription:scene:text-edit`](/protocol/subscriptions#scene-events). `updated` is `false` when no text edit is in progress.
+
+`begin-text-edit` opens a text element, shape label or line label for editing, as pressing Enter on it would, and puts a collapsed caret at the end of its text instead of selecting it all. If another text edit is open, that one is saved first. `started` is `false` when the element doesn't exist or has no editable text.
 
 ## Tools
 

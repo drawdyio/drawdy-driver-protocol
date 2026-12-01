@@ -62,6 +62,7 @@ export type ProtocolPermissionMap = ExactMatch<{
     "command:scene:get-current-selected-drawdy-elements": "scene";
     "command:scene:cancel-text-edit": "scene";
     "command:scene:update-text-edit": "scene";
+    "command:scene:begin-text-edit": "scene";
     "command:scene:begin-preview": "scene";
     "command:scene:preview-transforms": "scene";
     "command:scene:end-preview": "scene";

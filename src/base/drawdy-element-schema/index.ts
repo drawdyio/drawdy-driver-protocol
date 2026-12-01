@@ -1,5 +1,10 @@
 import { DomElementSchema } from "../dom-element-schema";
-import { DrawdyElementCommon, StrokeDash, TextAlign } from "./common";
+import {
+    DrawdyElementCommon,
+    StrokeDash,
+    TextAlign,
+    TextFontFamily,
+} from "./common";
 import { LineSchema } from "./line";
 
 export * from "./common";
@@ -86,6 +91,7 @@ export type DrawdyElementSchema =
           fontSize: number;
           color: string;
           textAlign?: TextAlign;
+          fontFamily?: TextFontFamily;
       })
     | (Omit<DrawdyElementCommon, "layer"> & {
           type: "component";

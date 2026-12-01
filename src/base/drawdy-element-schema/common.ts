@@ -126,6 +126,8 @@ export type StrokeDash = "solid" | "dashed" | "dotted";
 
 export type TextAlign = "left" | "center" | "right";
 
+export type TextFontFamily = "handwriting" | "sans" | "serif" | "mono";
+
 export type FillStyle = "solid" | "hachure" | "cross-hatch";
 
 export type ElementStyle = {
