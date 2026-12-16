@@ -6,7 +6,8 @@ export type ProtocolPermission =
     | "storage"
     | "secure-key-store"
     | "collaboration"
-    | "webcam";
+    | "webcam"
+    | "microphone";
 type ExactMatch<
     T extends Record<DriverCommand["type"], ProtocolPermission | "none">,
 > = T;
@@ -117,4 +118,7 @@ export type ProtocolPermissionMap = ExactMatch<{
 
     "command:webcam:start-stream": "webcam";
     "command:webcam:end-stream": "none";
+
+    "command:microphone:start-stream": "microphone";
+    "command:microphone:end-stream": "none";
 }>;

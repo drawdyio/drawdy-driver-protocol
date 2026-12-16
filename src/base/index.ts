@@ -12,3 +12,4 @@ export * from "./styling";
 export * from "./subscription";
 export * from "./tool-state";
 export * from "./webcam";
+export * from "./microphone";

@@ -578,6 +578,84 @@ await issueCommand({
 
 The stream can also end at any moment without the driver asking: when the camera track ends (the user revoked the browser permission or unplugged the camera), when the user turns off the driver's `webcam` permission, or when the driver is unloaded. Drawdy doesn't say which. Whatever ends the stream, `end-stream` included, the port receives one `{ type: "cancel" }` as its last message and then nothing more. Handle it wherever the port ends up, which may be a webview, and drop the port there. To use the camera again, call `start-stream` for a new port.
 
+## Microphone
+
+`command:microphone:start-stream` requires the [`microphone`](/protocol/permissions) permission. `command:microphone:end-stream` requires none.
+
+```ts
+"command:microphone:start-stream"
+req: { sampleRate?: number }
+res:
+    | { notAvailableReason: "no-microphone" | "in-use" }
+    | { port: MicrophoneSamplesPort }
+```
+
+```ts
+"command:microphone:end-stream"
+```
+
+```ts
+type MicrophonePortMessage = MicrophoneSamplesMessage | MicrophoneCancelMessage;
+
+type MicrophoneSamplesMessage = {
+    type: "samples";
+    samples: Float32Array;
+    sampleRate: number;
+};
+
+type MicrophoneCancelMessage = {
+    type: "cancel";
+};
+```
+
+`start-stream` turns on the microphone in Drawdy's page and returns a `MessagePort`. Drawdy records, not the driver, because a driver's webviews have an opaque origin, where browsers refuse microphone access. The sound arrives on the port as `MicrophoneSamplesMessage`s, about 85 ms at a time at a 48 kHz capture. `samples` is mono PCM, each sample from -1 to 1, and its buffer is transferred, so the driver owns it. `sampleRate` is in every message and says how fast `samples` was recorded:
+
+```ts
+const res = await issueCommand({
+    driverId,
+    requestId,
+    type: "command:microphone:start-stream",
+    req: { sampleRate: 16000 },
+});
+if (res.res.value?.port) {
+    res.res.value.port.onmessage = (ev) => {
+        if (ev.data.type === "cancel") {
+            stopListening();
+            return;
+        }
+        listen(ev.data.samples, ev.data.sampleRate);
+    };
+}
+```
+
+`sampleRate` asks Drawdy to resample the sound to that rate, a whole number from 8000 to 48000. Any other value fails the command with a `bad-argument` error. Without it the samples keep the microphone's own rate, which differs between devices. Speech recognition usually wants `16000`.
+
+When the microphone can't be used, the command succeeds with a `notAvailableReason` instead of a port:
+
+- `in-use`: a driver already holds the microphone. Only one driver can hold it at a time, across all extensions, and a driver that already holds it gets `in-use` too until it calls `end-stream`. The user did not refuse anything, so try again later.
+- `no-microphone`: the computer has no microphone.
+
+The command fails with an `unauthorized` error when the user denies the `microphone` permission in Drawdy, and also when the browser refuses the microphone because the user blocked it there or the page isn't allowed to use it. The driver can't tell the two apart.
+
+To process the sound in a webview or a worker instead of the driver, hand the port over with `command:webview:post-message`:
+
+```ts
+await issueCommand({
+    driverId,
+    requestId,
+    type: "command:webview:post-message",
+    req: {
+        webviewDomId,
+        message: { type: "microphone", port },
+        transfer: [port],
+    },
+});
+```
+
+`end-stream` turns the microphone off and stops the samples. It does nothing when this driver holds no stream.
+
+The stream can also end at any moment without the driver asking: when the microphone stops (the user revoked the browser permission or unplugged the device), when the user turns off the driver's `microphone` permission, or when the driver is unloaded. Drawdy doesn't say which. Whatever ends the stream, `end-stream` included, the port receives one `{ type: "cancel" }` as its last message and then nothing more. Handle it wherever the port ends up, which may be a webview, and drop the port there. To use the microphone again, call `start-stream` for a new port.
+
 ## Auth
 
 No permission is required for the commands in this section.

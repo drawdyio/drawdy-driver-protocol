@@ -12,7 +12,8 @@ type ProtocolPermission =
     | "storage"
     | "secure-key-store"
     | "collaboration"
-    | "webcam";
+    | "webcam"
+    | "microphone";
 ```
 
 ## Declaring permissions
@@ -41,8 +42,9 @@ A command whose permission is not declared fails immediately with an [`unauthori
 | `secure-key-store` | Secrets such as API keys, saved to the user's Drawdy account and encrypted at rest.                                | `command:secure-key-store:*`.                                                                                                                                                               |
 | `collaboration`    | The names, avatars, colors and cursor positions of the people on the board, including the user running the driver. | `command:collaboration:get-all-users-in-board` and `subscription:collaboration:presence-changed`.                                                                                           |
 | `webcam`           | Frames from the user's webcam.                                                                                     | `command:webcam:start-stream`.                                                                                                                                                              |
+| `microphone`       | Sound from the user's microphone.                                                                                  | `command:microphone:start-stream`.                                                                                                                                                          |
 
-Reading and moving the camera, the camera-moved events, `command:auth:check-logged-in`, `command:subscription:remove` and `command:webcam:end-stream` need no permission and always run.
+Reading and moving the camera, the camera-moved events, `command:auth:check-logged-in`, `command:subscription:remove`, `command:webcam:end-stream` and `command:microphone:end-stream` need no permission and always run.
 
 Each section of [Commands](/protocol/commands) and [Subscriptions](/protocol/subscriptions) names the permission its entries need.
 
