@@ -217,15 +217,15 @@ The repository must be **public on GitHub**.
 
 - **`manifest.json` at the repository root.** It must be valid JSON with these fields:
 
-    | Field           | Rule                                                                                                            |
-    | --------------- | --------------------------------------------------------------------------------------------------------------- |
-    | `driverId`      | Dot-namespaced lowercase, e.g. `yourname.my-extension`. At most 100 characters.                                 |
-    | `driverName`    | 1 to 100 characters.                                                                                            |
-    | `driverVersion` | Semver `major.minor.patch`, e.g. `1.0.0`.                                                                       |
-    | `description`   | 1 to 500 characters. Shown on the listing.                                                                      |
-    | `main`          | A plain `.js` filename, e.g. `main.js`. The built bundle is written under this name.                            |
-    | `permissions`   | The permissions the driver uses, from `dom`, `scene`, `storage`, `secure-key-store`, `collaboration`, `webcam`. |
-    | `icon`          | Optional. A relative path to a `.png`, `.webp` or `.svg` file in the repository.                                |
+    | Field           | Rule                                                                                                                          |
+    | --------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+    | `driverId`      | Dot-namespaced lowercase, e.g. `yourname.my-extension`. At most 100 characters.                                               |
+    | `driverName`    | 1 to 100 characters.                                                                                                          |
+    | `driverVersion` | Semver `major.minor.patch`, e.g. `1.0.0`.                                                                                     |
+    | `description`   | 1 to 500 characters. Shown on the listing.                                                                                    |
+    | `main`          | A plain `.js` filename, e.g. `main.js`. The built bundle is written under this name.                                          |
+    | `permissions`   | The permissions the driver uses, from `dom`, `scene`, `storage`, `secure-key-store`, `collaboration`, `webcam`, `microphone`. |
+    | `icon`          | Optional. A relative path to a `.png`, `.webp` or `.svg` file in the repository.                                              |
 
     Drawdy won't install an extension whose manifest has no `description` or `permissions`. Use an empty array if the driver needs no permission. See [Permissions](/protocol/permissions).
 

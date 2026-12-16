@@ -12,6 +12,7 @@ import {
     SubscribedDrawdyElement,
     UpdateableProperties,
 } from "../drawdy-element-schema/common";
+import { MicrophoneCommand } from "../microphone";
 import { ScenePreviewCommand } from "../preview";
 import { DriverSubscription } from "../subscription";
 import {
@@ -518,6 +519,7 @@ export type DriverCommand =
     | CollaborationCommand
     | AuthCommand
     | WebcamCommand
+    | MicrophoneCommand
     | DriverSubscription;
 
 export type DriverCommandRequest = DistributiveOmit<DriverCommand, "res">;
