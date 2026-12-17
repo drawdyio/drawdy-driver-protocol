@@ -4,6 +4,7 @@ export type MicrophoneSamplesMessage = {
     type: "samples";
     /** Mono PCM, each sample from -1 to 1. */
     samples: Float32Array;
+    /** The browser's audio rate in Hz. It differs between devices. */
     sampleRate: number;
 };
 
@@ -36,13 +37,7 @@ export type MicrophoneNotAvailableReason = "no-microphone" | "in-use";
 export type MicrophoneCommand =
     | ProtocolCommand<
           "command:microphone:start-stream",
-          {
-              /**
-               * The rate the samples are resampled to, a whole number from
-               * 8000 to 48000. The microphone's own rate when left out.
-               */
-              sampleRate?: number;
-          },
+          undefined,
           | {
                 port?: never;
                 notAvailableReason: MicrophoneNotAvailableReason;
