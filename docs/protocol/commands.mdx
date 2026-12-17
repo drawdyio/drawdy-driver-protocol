@@ -584,7 +584,6 @@ The stream can also end at any moment without the driver asking: when the camera
 
 ```ts
 "command:microphone:start-stream"
-req: { sampleRate?: number }
 res:
     | { notAvailableReason: "no-microphone" | "in-use" }
     | { port: MicrophoneSamplesPort }
@@ -615,7 +614,6 @@ const res = await issueCommand({
     driverId,
     requestId,
     type: "command:microphone:start-stream",
-    req: { sampleRate: 16000 },
 });
 if (res.res.value?.port) {
     res.res.value.port.onmessage = (ev) => {
@@ -628,7 +626,7 @@ if (res.res.value?.port) {
 }
 ```
 
-`sampleRate` asks Drawdy to resample the sound to that rate, a whole number from 8000 to 48000. Any other value fails the command with a `bad-argument` error. Without it the samples keep the microphone's own rate, which differs between devices. Speech recognition usually wants `16000`.
+`sampleRate` is the rate of the browser's audio, usually 44100 or 48000, and differs between devices and browsers. Drawdy never resamples, so a driver that needs another rate, such as 16000 for speech recognition, resamples the samples itself.
 
 When the microphone can't be used, the command succeeds with a `notAvailableReason` instead of a port:
 
