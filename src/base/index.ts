@@ -7,6 +7,7 @@ export * from "./css-unit";
 export * from "./dom-element-schema";
 export * from "./drawdy-element-schema";
 export * from "./permission";
+export * from "./physics";
 export * from "./preview";
 export * from "./styling";
 export * from "./subscription";
