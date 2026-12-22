@@ -213,6 +213,25 @@ res: { committed: number }
 
 See [`PreviewTransform`](/protocol/data-types#previewtransform).
 
+## Scene: physics
+
+The commands in this section require the [`scene`](/protocol/permissions) permission.
+
+```ts
+"command:scene:apply-force"
+req: {
+    drawdyElementId: string;
+    force: { x: number; y: number };
+    torque: number;
+    body: PhysicsBody;
+}
+res: { applied: boolean }
+```
+
+`apply-force` pushes an element with a force (newtons) and a torque (N·m) for one physics tick (1/120 s). Send one call per interaction, not one per frame: every board in the collaboration simulates the motion from that call, and pushes from several people add up. When the element comes to rest, the board of whoever pushed last saves its position as one undo step. `body` sets the element's properties when it starts moving and is ignored while it moves. `applied` is `false` when the element doesn't exist or is grouped.
+
+See [`PhysicsBody`](/protocol/data-types#physicsbody).
+
 ## Scene: text editing
 
 The commands in this section require the [`scene`](/protocol/permissions) permission.

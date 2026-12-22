@@ -13,6 +13,7 @@ import {
     UpdateableProperties,
 } from "../drawdy-element-schema/common";
 import { MicrophoneCommand } from "../microphone";
+import { ScenePhysicsCommand } from "../physics";
 import { ScenePreviewCommand } from "../preview";
 import { DriverSubscription } from "../subscription";
 import {
@@ -516,6 +517,7 @@ export type DriverCommand =
           { removed: boolean }
       >
     | ScenePreviewCommand
+    | ScenePhysicsCommand
     | CollaborationCommand
     | AuthCommand
     | WebcamCommand

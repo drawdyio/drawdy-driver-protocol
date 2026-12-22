@@ -1,6 +1,6 @@
 ---
 title: "Data Types"
-description: "DrawdyElementSchema, DomElementSchema, element properties, ModuleStyling, ToolStyleState, PreviewTransform, and CSS units."
+description: "DrawdyElementSchema, DomElementSchema, element properties, ModuleStyling, ToolStyleState, PreviewTransform, PhysicsBody, and CSS units."
 ---
 
 ## DrawdyElementSchema
@@ -590,6 +590,22 @@ type PreviewTransform = {
 ```
 
 `x`/`y` are a world-space translation; `rotation` (radians) is applied on top of the element's rest rotation about its bounding-box center. `scale` is reserved and currently ignored.
+
+## PhysicsBody
+
+The physical properties of an element, used by `scene:apply-force`. Units: 1 meter is 1 canvas unit.
+
+```ts
+type PhysicsBody = {
+    mass: number; // kg, above 0
+    inertia: number; // kg·m², above 0
+    gravity: boolean; // 9.8 m/s² downwards
+    linearDrag: number; // fraction of velocity lost per second
+    angularDrag: number; // fraction of angular velocity lost per second
+};
+```
+
+A body with gravity never comes to rest, so its position is not saved. With both drags at 0, a body keeps moving until another force stops it.
 
 ## CSS units
 
